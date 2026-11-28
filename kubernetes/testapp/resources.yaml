@@ -15,7 +15,7 @@ spec:
         app: testapp
     spec:
       containers:
-      - image: sachiko.lan/testapp
+      - image: sachiko.wg.crossbowffs.net/testapp
         name: testapp
         imagePullPolicy: Always
         ports:
