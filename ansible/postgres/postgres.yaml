@@ -10,6 +10,5 @@
       kubernetes.core.helm:
         name: 'cnpg'
         chart_ref: 'cnpg/cloudnative-pg'
-        chart_version: '0.27.1'
         release_namespace: 'cnpg-system'
         create_namespace: true
