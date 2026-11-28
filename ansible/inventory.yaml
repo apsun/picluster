@@ -1,42 +1,50 @@
 ---
 compute:
   hosts:
-    raspberrypi5b-yosemite.lan:
-    raspberrypi5b-yellowstone.lan:
-    raspberrypi5b-zion.lan:
+    raspberrypi5b-yosemite.wg.crossbowffs.net:
+    raspberrypi5b-yellowstone.wg.crossbowffs.net:
+    raspberrypi5b-zion.wg.crossbowffs.net:
 
 storage:
   hosts:
-    raspberrypi5b-olympic.lan:
-    raspberrypi5b-grandcanyon.lan:
+    raspberrypi5b-olympic.wg.crossbowffs.net:
+    raspberrypi5b-grandcanyon.wg.crossbowffs.net:
 
 k3s_cluster:
   children:
     server:
       hosts:
-        raspberrypi5b-yosemite.lan:
-        raspberrypi5b-yellowstone.lan:
-        raspberrypi5b-zion.lan:
+        raspberrypi5b-yosemite.wg.crossbowffs.net:
+        raspberrypi5b-yellowstone.wg.crossbowffs.net:
+        raspberrypi5b-zion.wg.crossbowffs.net:
     agent:
       hosts:
-        raspberrypi5b-olympic.lan:
-        raspberrypi5b-grandcanyon.lan:
+        raspberrypi5b-olympic.wg.crossbowffs.net:
+        raspberrypi5b-grandcanyon.wg.crossbowffs.net:
 
   vars:
     ansible_python_interpreter: /usr/bin/python3
     ansible_port: 22
     ansible_user: andrew
-    k3s_version: v1.35.3+k3s1
+    k3s_version: v1.37.2+k3s1
     token: "{{ lookup('ansible.builtin.pipe', 'pass picluster/k3s-token') }}"
     api_endpoint: "{{ hostvars[groups['server'][0]]['ansible_host'] | default(groups['server'][0]) }}"
 
-    # needed because cert is generated with $HOSTNAME, but we connect via $HOSTNAME.lan
-    extra_server_args: "--tls-san {{ groups['server'] | map('extract', hostvars, 'inventory_hostname') | join(',') }}"
+    # make k3s use wg0 interface instead of default route
+    flannel_iface: "wg0"
+    k3s_node_ip: '{{ ansible_facts[flannel_iface]["ipv4"]["address"] }}'
+    extra_args: >-
+      --flannel-iface={{ flannel_iface }}
+      --node-ip={{ k3s_node_ip }}
+
+    # needed because cert is generated with $HOSTNAME, but we connect via $HOSTNAME.wg.crossbowffs.net
+    extra_server_args: "--tls-san {{ groups['server'] | map('extract', hostvars, 'inventory_hostname') | join(',') }} {{ extra_args }}"
+    extra_client_args: "{{ extra_args }}"
 
     # configure http mirror (it will try to use https by default)
     # docker run -d -p 5000:5000 --name registry registry:latest
     registries_config_yaml: |
       mirrors:
-        sachiko.lan:
+        sachiko.wg.crossbowffs.net:
           endpoint:
-            - "http://sachiko.lan:5000"
+            - "http://sachiko.wg.crossbowffs.net:5000"
