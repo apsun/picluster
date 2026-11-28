@@ -1,7 +1,7 @@
 # https://hub.docker.com/_/golang/#start-a-go-instance-in-your-app
 # https://www.docker.com/blog/faster-multi-platform-builds-dockerfile-cross-compilation-guide/
 
-FROM --platform=$BUILDPLATFORM golang:1.26.2 AS build
+FROM --platform=$BUILDPLATFORM golang:latest AS build
 WORKDIR /src
 COPY go.mod go.sum .
 RUN go mod download
