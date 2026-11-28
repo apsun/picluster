@@ -1,0 +1,28 @@
+- name: 'configure wireguard'
+  hosts: all
+  become: true
+  tasks:
+    - name: 'install packages'
+      ansible.builtin.apt:
+        name:
+          - 'wireguard'
+          - 'openresolv'
+
+    - name: 'create wg0 config'
+      notify: 'restart wireguard service'
+      ansible.builtin.copy:
+        dest: '/etc/wireguard/wg0.conf'
+        mode: '0600'
+        content: "{{ lookup('ansible.builtin.pipe', 'pass wireguard/' + inventory_hostname_short | quote + '.client.conf') }}\n"
+
+    - name: 'enable wireguard service'
+      ansible.builtin.systemd:
+        name: 'wg-quick@wg0'
+        state: started
+        enabled: true
+
+  handlers:
+    - name: 'restart wireguard service'
+      ansible.builtin.systemd:
+        name: 'wg-quick@wg0'
+        state: restarted

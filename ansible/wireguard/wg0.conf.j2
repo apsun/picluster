@@ -1,0 +1,26 @@
+[Interface]
+{{ lookup('ansible.builtin.pipe', 'pass wireguard/' + server | quote) }}
+MTU = 1280
+
+PostUp = iptables -A FORWARD -i %i -j ACCEPT
+PostUp = iptables -A FORWARD -o %i -j ACCEPT
+PostUp = iptables -t nat -A POSTROUTING -o {{ ansible_facts["default_ipv4"].interface }} -j MASQUERADE
+
+PostUp = ip6tables -A FORWARD -i %i -j ACCEPT
+PostUp = ip6tables -A FORWARD -o %i -j ACCEPT
+PostUp = ip6tables -t nat -A POSTROUTING -o {{ ansible_facts["default_ipv4"].interface }} -j MASQUERADE
+
+PreDown = iptables -D FORWARD -i %i -j ACCEPT
+PreDown = iptables -D FORWARD -o %i -j ACCEPT
+PreDown = iptables -t nat -D POSTROUTING -o {{ ansible_facts["default_ipv4"].interface }} -j MASQUERADE
+
+PreDown = ip6tables -D FORWARD -i %i -j ACCEPT
+PreDown = ip6tables -D FORWARD -o %i -j ACCEPT
+PreDown = ip6tables -t nat -D POSTROUTING -o {{ ansible_facts["default_ipv4"].interface }} -j MASQUERADE
+
+{% for client in clients %}
+# {{ client }}
+[Peer]
+{{ lookup('ansible.builtin.pipe', 'pass wireguard/' + client | quote) }}
+
+{% endfor %}
