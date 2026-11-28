@@ -4,15 +4,34 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"net/http/httputil"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5"
 )
 
 func index(w http.ResponseWriter, r *http.Request) {
+	reqDump, err := httputil.DumpRequest(r, true)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(string(reqDump))
+
+	if r.URL.Path != "/" {
+		http.NotFound(w, r)
+		return
+	}
+
 	// urlExample := "postgres://username:password@localhost:5432/database_name"
-	conn, err := pgx.Connect(r.Context(), os.Getenv("DATABASE_URL"))
+	url := os.Getenv("DATABASE_URL")
+	if url == "" {
+		http.Error(w, "DATABASE_URL environment variable is not set", http.StatusInternalServerError)
+		return
+	}
+
+	conn, err := pgx.Connect(r.Context(), strings.TrimPrefix(url, "jdbc:"))
 	if err != nil {
 		http.Error(w, fmt.Sprintf("unable to connect to database: %v", err), http.StatusInternalServerError)
 		return
@@ -32,7 +51,7 @@ CREATE TABLE IF NOT EXISTS visitors (
 		return
 	}
 
-	_, err = conn.Exec(r.Context(), "INSERT INTO visitors VALUES($1, $2)", time.Now().UTC(), r.UserAgent())
+	_, err = conn.Exec(r.Context(), "INSERT INTO visitors VALUES($1, $2)", time.Now().Unix(), r.UserAgent())
 	if err != nil {
 		http.Error(w, fmt.Sprintf("failed to insert row: %v", err), http.StatusInternalServerError)
 		return
