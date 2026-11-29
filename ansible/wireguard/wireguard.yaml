@@ -8,6 +8,14 @@
           - 'wireguard'
           - 'openresolv'
 
+    - name: 'configure NetworkManager to use resolvconf'
+      notify: 'restart NetworkManager service'
+      ansible.builtin.copy:
+        dest: '/etc/NetworkManager/conf.d/rc-manager.conf'
+        content: |
+          [main]
+          rc-manager=resolvconf
+
     - name: 'create wg0 config'
       notify: 'restart wireguard service'
       ansible.builtin.copy:
@@ -25,4 +33,9 @@
     - name: 'restart wireguard service'
       ansible.builtin.systemd:
         name: 'wg-quick@wg0'
+        state: restarted
+
+    - name: 'restart NetworkManager service'
+      ansible.builtin.systemd:
+        name: 'NetworkManager'
         state: restarted
