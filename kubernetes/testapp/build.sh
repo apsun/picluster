@@ -9,3 +9,6 @@ docker inspect registry || docker run -d -p 5000:5000 --name registry registry:l
 
 # build localhost:5000/testapp for arm64 and push to local registry
 docker buildx build --platform linux/arm64 -t localhost:5000/testapp . --push
+
+# yeet that shit into prod
+kubectl rollout restart deployment/testapp-deployment
