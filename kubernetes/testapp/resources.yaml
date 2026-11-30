@@ -59,7 +59,7 @@ spec:
         ports:
         - containerPort: 8000
         env:
-          # kubectl get secret testapp-postgres-app -o jsonpath="{.data}" | jq -r '.["jdbc-uri"]' | base64 --decode
+          # kubectl get secret -n testns testapp-postgres-app -o jsonpath="{.data}" | jq -r '.["jdbc-uri"]' | base64 --decode
         - name: DATABASE_URL
           valueFrom:
             secretKeyRef:
