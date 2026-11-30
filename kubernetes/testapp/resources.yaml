@@ -1,7 +1,9 @@
 apiVersion: postgresql.cnpg.io/v1
 kind: Cluster
 metadata:
-  name: cnpgtest
+  name: testapp-postgres
+  labels:
+    app: testapp
 spec:
   instances: 2
   storage:
@@ -12,11 +14,13 @@ spec:
 apiVersion: monitoring.coreos.com/v1
 kind: PodMonitor
 metadata:
-  name: cnpgtest
+  name: testapp-postgres-monitor
+  labels:
+    app: testapp
 spec:
   selector:
     matchLabels:
-      cnpg.io/cluster: cnpgtest
+      cnpg.io/cluster: testapp-postgres
   podMetricsEndpoints:
   - port: metrics
 
@@ -25,7 +29,7 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: testapp
+  name: testapp-deployment
   labels:
     app: testapp
 spec:
@@ -45,11 +49,11 @@ spec:
         ports:
         - containerPort: 8000
         env:
-          # kubectl get secret cnpgtest-app -o jsonpath="{.data}" | jq -r '.["jdbc-uri"]' | base64 --decode
+          # kubectl get secret testapp-postgres-app -o jsonpath="{.data}" | jq -r '.["jdbc-uri"]' | base64 --decode
         - name: DATABASE_URL
           valueFrom:
             secretKeyRef:
-              name: cnpgtest-app
+              name: testapp-postgres-app
               key: jdbc-uri
 
 ---
@@ -57,7 +61,7 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: testapp
+  name: testapp-service
   labels:
     app: testapp
 spec:
