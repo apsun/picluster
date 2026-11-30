@@ -1,7 +1,15 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: testns
+
+---
+
 apiVersion: postgresql.cnpg.io/v1
 kind: Cluster
 metadata:
   name: testapp-postgres
+  namespace: testns
   labels:
     app: testapp
 spec:
@@ -15,6 +23,7 @@ apiVersion: monitoring.coreos.com/v1
 kind: PodMonitor
 metadata:
   name: testapp-postgres-monitor
+  namespace: testns
   labels:
     app: testapp
 spec:
@@ -30,6 +39,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: testapp-deployment
+  namespace: testns
   labels:
     app: testapp
 spec:
@@ -62,6 +72,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: testapp-service
+  namespace: testns
   labels:
     app: testapp
 spec:
