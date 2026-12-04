@@ -35,6 +35,23 @@ spec:
 
 ---
 
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: testapp-pvc
+  namespace: testns
+  labels:
+    app: testapp
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: longhorn
+  resources:
+    requests:
+      storage: 1Gi
+
+---
+
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -43,7 +60,7 @@ metadata:
   labels:
     app: testapp
 spec:
-  replicas: 10
+  replicas: 5
   selector:
     matchLabels:
       app: testapp
@@ -65,6 +82,13 @@ spec:
             secretKeyRef:
               name: testapp-postgres-app
               key: jdbc-uri
+        volumeMounts:
+        - name: testapp-vol
+          mountPath: /data
+      volumes:
+      - name: testapp-vol
+        persistentVolumeClaim:
+          claimName: testapp-pvc
 
 ---
 
