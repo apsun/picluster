@@ -1,6 +1,7 @@
 - name: 'configure packages'
   hosts: all
   become: true
+  gather_facts: false
   tasks:
     - name: 'apt-get update'
       ansible.builtin.apt:

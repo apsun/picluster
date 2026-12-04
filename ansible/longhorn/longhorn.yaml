@@ -1,6 +1,7 @@
 - name: 'configure all nodes'
   hosts: all
   become: true
+  gather_facts: false
   tasks:
     - name: 'install longhorn dependencies'
       ansible.builtin.apt:

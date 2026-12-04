@@ -1,5 +1,6 @@
 - name: 'install cnpg'
   hosts: localhost
+  gather_facts: false
   tasks:
     - name: 'add cnpg helm repo'
       kubernetes.core.helm_repository:

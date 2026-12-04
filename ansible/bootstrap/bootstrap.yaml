@@ -1,6 +1,7 @@
 - name: 'bootstrap host'
   hosts: all
   become: true
+  gather_facts: false
   vars:
     # this runs pre-wireguard, so we need to connect directly
     ansible_host: '{{ inventory_hostname_short }}.lan'

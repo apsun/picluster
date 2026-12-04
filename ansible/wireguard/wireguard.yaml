@@ -1,6 +1,7 @@
 - name: 'configure wireguard'
   hosts: all
   become: true
+  gather_facts: false
   vars:
     # obviously, we need to set up wireguard without wireguard
     ansible_host: '{{ inventory_hostname_short }}.lan'
