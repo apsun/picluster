@@ -1,0 +1,32 @@
+- name: 'upgrade debian release'
+  hosts: all
+  become: true
+  gather_facts: true
+  vars:
+    target_release: 'trixie'
+  tasks:
+    - name: 'get /etc/apt/source.list.d files'
+      ansible.builtin.find:
+        paths: '/etc/apt/sources.list.d'
+        recurse: true
+      register: source_files
+
+    - name: 'update apt sources'
+      when: ansible_facts["distribution_release"] != target_release
+      ansible.builtin.replace:
+        path: '{{ item }}'
+        regexp: '{{ ansible_facts["distribution_release"] }}'
+        replace: '{{ target_release }}'
+      with_items:
+        - '/etc/apt/sources.list'
+        - '{{ source_files.files | map(attribute="path") }}'
+
+    - name: 'perform full upgrade'
+      when: ansible_facts["distribution_release"] != target_release
+      ansible.builtin.apt:
+        update_cache: true
+        upgrade: full
+
+    - name: 'reboot the host'
+      when: ansible_facts["distribution_release"] != target_release
+      ansible.builtin.reboot:
