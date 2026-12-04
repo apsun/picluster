@@ -1,3 +1,4 @@
+- import_playbook: 'bootstrap/bootstrap.yaml'
 - import_playbook: 'nvme/nvme.yaml'
 - import_playbook: 'packages/packages.yaml'
 - import_playbook: 'wireguard/wireguard.yaml'

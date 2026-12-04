@@ -1,0 +1,27 @@
+- name: 'bootstrap host'
+  hosts: all
+  become: true
+  tasks:
+    - name: 'enable nopasswd sudo'
+      ansible.builtin.copy:
+        dest: '/etc/sudoers.d/010_pi-nopasswd'
+        content: |
+          {{ ansible_user }} ALL=(ALL) NOPASSWD: ALL
+      vars:
+        ansible_become_password: "{{ lookup('ansible.builtin.pipe', 'pass hosts/' + ansible_user + '@' + inventory_hostname_short) }}"
+
+    # raspbian now defaults to volatile journald for pErFoRmAnCe
+    # https://github.com/raspberrypi/bookworm-feedback/issues/415
+    - name: 'enable persistent journald'
+      ansible.builtin.lineinfile:
+        path: '/etc/systemd/journald.conf'
+        regexp: '^Storage='
+        line: '#Storage=auto'
+      notify:
+        - 'restart systemd-journald'
+
+  handlers:
+    - name: 'restart systemd-journald'
+      ansible.builtin.systemd:
+        name: 'systemd-journald'
+        state: restarted
