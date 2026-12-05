@@ -48,6 +48,20 @@
       notify:
         - 'reboot'
 
+    # needed by k3s; technically the k3s playbook sets this up too but we
+    # can save a reboot during initial turnup by doing it here
+    - name: 'enable cgroup'
+      ansible.builtin.replace:
+        path: '/boot/firmware/cmdline.txt'
+        regexp: '^([\w](?!.*\b{{ item }}\b).*)$'
+        replace: '\1 {{ item }}'
+      loop:
+        - 'cgroup_enable=cpuset'
+        - 'cgroup_memory=1'
+        - 'cgroup_enable=memory'
+      notify:
+        - 'reboot'
+
     - name: 'enable pcie3x1'
       ansible.builtin.lineinfile:
         path: '/boot/firmware/config.txt'
