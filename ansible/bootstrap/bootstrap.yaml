@@ -5,15 +5,26 @@
   vars:
     # this runs pre-wireguard, so we need to connect directly
     ansible_host: '{{ inventory_hostname_short }}.lan'
+    authorized_key_names:
+      - andrew@sachiko
+
   tasks:
-    # must be first, or else later commands fail
-    - name: 'enable nopasswd sudo'
-      ansible.builtin.copy:
-        dest: '/etc/sudoers.d/010_pi-nopasswd'
-        content: |
-          {{ ansible_user }} ALL=(ALL) NOPASSWD: ALL
+    - name: 'configure authorized keys'
+      with_items: '{{ authorized_key_names }}'
+      ansible.posix.authorized_key:
+        user: '{{ ansible_user }}'
+        key: '{{ lookup("ansible.builtin.pipe", "pass ssh/" + item | quote + ".pub") }}'
       vars:
-        ansible_become_password: "{{ lookup('ansible.builtin.pipe', 'pass hosts/' + ansible_user + '@' + inventory_hostname_short) }}"
+        ansible_password: "{{ lookup('ansible.builtin.pipe', 'pass hosts/' + ansible_user + '@' + inventory_hostname_short) }}"
+
+    # not needed anymore, set in cloud-init config
+    # - name: 'enable nopasswd sudo'
+    #   ansible.builtin.copy:
+    #     dest: '/etc/sudoers.d/010_{{ ansible_user }}-nopasswd'
+    #     content: |
+    #       {{ ansible_user }} ALL=(ALL) NOPASSWD: ALL
+    #   vars:
+    #     ansible_become_password: "{{ lookup('ansible.builtin.pipe', 'pass hosts/' + ansible_user + '@' + inventory_hostname_short) }}"
 
     # raspbian now defaults to volatile journald for pErFoRmAnCe
     # https://github.com/raspberrypi/bookworm-feedback/issues/415
